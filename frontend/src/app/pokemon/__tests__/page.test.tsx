@@ -5,6 +5,13 @@ import { useAuth } from '@/context/AuthContext';
 
 jest.mock('@/services/pokemon.service');
 jest.mock('@/context/AuthContext');
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+  }),
+}));
 jest.mock('@/components/Header', () => {
   return function MockHeader({ favoritesCount }: { favoritesCount: number }) {
     return <div data-testid="header">Favorites: {favoritesCount}</div>;

@@ -21,9 +21,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("token");
-        window.location.href = "/";
+      // No redirigir si el error viene de login o register
+      const url = error.config?.url || "";
+      if (!url.includes("/login") && !url.includes("/register")) {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("token");
+          window.location.href = "/";
+        }
       }
     }
     return Promise.reject(error);
