@@ -9,6 +9,13 @@ import {
 import { Pokemon } from "@/types/pokemon";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { Star, Search, Filter, Loader2, CheckCircle2 } from "lucide-react";
 
 export default function PokemonPage() {
   const [pokemons, setPokemons] = useState<Pokemon[]>([]);
@@ -120,7 +127,10 @@ export default function PokemonPage() {
   if (loading || authLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading...</div>
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading Pokémon...</p>
+        </div>
       </div>
     );
   }
@@ -130,32 +140,35 @@ export default function PokemonPage() {
       <Header favoritesCount={favorites.length} />
 
       {/* Filtros */}
-      <div className="p-6 bg-gray-50 border-b">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="border-b bg-muted/40">
+        <div className="container mx-auto px-6 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Buscar por nombre */}
-            <div>
-              <label className="block text-sm font-medium mb-1">
+            <div className="space-y-2">
+              <Label htmlFor="search" className="flex items-center gap-2">
+                <Search className="h-4 w-4" />
                 Search by name
-              </label>
-              <input
+              </Label>
+              <Input
+                id="search"
                 type="text"
                 placeholder="e.g. pikachu"
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             {/* Filtrar por tipo */}
-            <div>
-              <label className="block text-sm font-medium mb-1">
+            <div className="space-y-2">
+              <Label htmlFor="type" className="flex items-center gap-2">
+                <Filter className="h-4 w-4" />
                 Filter by type
-              </label>
+              </Label>
               <select
+                id="type"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <option value="">All types</option>
                 {availableTypes.map((type) => (
@@ -167,19 +180,18 @@ export default function PokemonPage() {
             </div>
 
             {/* Mostrar solo favoritos */}
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Show favorites {user && <span className="text-green-600">✓</span>}
-              </label>
-              <label className={`flex items-center mt-2 ${user ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
-                <input
-                  type="checkbox"
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Star className="h-4 w-4" />
+                Show favorites {user && <CheckCircle2 className="h-4 w-4 text-green-600" />}
+              </Label>
+              <label className={`flex items-center space-x-2 mt-2 ${user ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
+                <Checkbox
                   checked={showFavoritesOnly}
-                  onChange={(e) => setShowFavoritesOnly(e.target.checked)}
+                  onCheckedChange={(checked) => setShowFavoritesOnly(checked as boolean)}
                   disabled={!user}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed"
                 />
-                <span className="ml-2 text-sm">
+                <span className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                   {user ? 'Show only favorites' : 'Login required to filter favorites'}
                 </span>
               </label>
@@ -188,37 +200,73 @@ export default function PokemonPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6">
-        {filteredPokemons.map((p) => (
-          <div
-            key={p.id}
-            className={`border p-4 rounded-lg ${
-              favorites.includes(p.id) ? "border-yellow-400 border-2" : ""
-            }`}
-          >
-            <img src={p.image} alt={p.name} className="w-full" />
-            <h3 className="capitalize font-bold text-center">{p.name}</h3>
-            <p className="text-sm text-center text-gray-600">{p.types.join(", ")}</p>
-
-            <button 
-              onClick={() => toggleFavorite(p)}
-              className="w-full mt-2 text-3xl"
-              style={{ color: favorites.includes(p.id) ? "#facc15" : "#d1d5db" }}
+      {/* Grid de Pokémons */}
+      <div className="container mx-auto px-6 py-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {filteredPokemons.map((p) => (
+            <Card
+              key={p.id}
+              className={`group hover:shadow-lg transition-all duration-200 ${
+                favorites.includes(p.id) 
+                  ? "border-yellow-400 border-2 shadow-md shadow-yellow-100" 
+                  : "hover:border-primary/50"
+              }`}
             >
-              {favorites.includes(p.id) ? "★" : "☆"}
-            </button>
-          </div>
-        ))}
+              <CardContent className="p-4">
+                <div className="aspect-square relative mb-3 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
+                  <img 
+                    src={p.image} 
+                    alt={p.name} 
+                    className="w-full h-full object-contain transform group-hover:scale-110 transition-transform duration-200"
+                  />
+                </div>
+                <h3 className="capitalize font-semibold text-center text-lg mb-2">
+                  {p.name}
+                </h3>
+                <div className="flex flex-wrap gap-1.5 justify-center">
+                  {p.types.map((type) => (
+                    <Badge 
+                      key={type} 
+                      variant="secondary"
+                      className="text-xs capitalize"
+                    >
+                      {type}
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+              <CardFooter className="p-4 pt-0">
+                <Button
+                  onClick={() => toggleFavorite(p)}
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
+                >
+                  <Star 
+                    className={`h-5 w-5 transition-all ${
+                      favorites.includes(p.id)
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-gray-400 hover:text-yellow-400"
+                    }`}
+                  />
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
       </div>
 
       {loadingMore && (
-        <div className="text-center py-8">
-          <div className="text-lg">Loading more pokémons...</div>
+        <div className="flex justify-center py-8">
+          <div className="flex items-center gap-3">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <span className="text-muted-foreground">Loading more pokémons...</span>
+          </div>
         </div>
       )}
 
       {!hasMore && pokemons.length > 0 && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-muted-foreground">
           You've seen all {pokemons.length} pokémons!
         </div>
       )}

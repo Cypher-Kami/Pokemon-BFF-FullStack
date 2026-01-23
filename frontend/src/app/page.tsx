@@ -3,6 +3,11 @@
 import { useState, useEffect } from "react";
 import { login, register } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { LogIn, UserPlus, Mail, Lock, User } from "lucide-react";
 
 export default function HomePage() {
   const router = useRouter();
@@ -41,86 +46,137 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-5xl bg-white rounded-xl shadow-lg grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* LOGIN */}
-        <div className="p-10">
-          <h2 className="text-2xl font-semibold mb-6">Login</h2>
+        <Card className="shadow-xl">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold flex items-center gap-2">
+              <LogIn className="h-6 w-6" />
+              Login
+            </CardTitle>
+            <CardDescription>
+              Enter your credentials to access your account
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="login-email" className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                Email
+              </Label>
+              <Input
+                id="login-email"
+                type="email"
+                placeholder="you@example.com"
+                value={loginForm.email}
+                onChange={(e) =>
+                  setLoginForm({ ...loginForm, email: e.target.value })
+                }
+              />
+            </div>
 
-          <div className="space-y-4">
-            <input
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Email"
-              value={loginForm.email}
-              onChange={(e) =>
-                setLoginForm({ ...loginForm, email: e.target.value })
-              }
-            />
+            <div className="space-y-2">
+              <Label htmlFor="login-password" className="flex items-center gap-2">
+                <Lock className="h-4 w-4" />
+                Password
+              </Label>
+              <Input
+                id="login-password"
+                type="password"
+                placeholder="••••••••"
+                value={loginForm.password}
+                onChange={(e) =>
+                  setLoginForm({ ...loginForm, password: e.target.value })
+                }
+              />
+            </div>
 
-            <input
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              type="password"
-              placeholder="Password"
-              value={loginForm.password}
-              onChange={(e) =>
-                setLoginForm({ ...loginForm, password: e.target.value })
-              }
-            />
-
-            <button
+            <Button
               onClick={handleLogin}
-              className="w-full rounded-md bg-black py-2 text-sm font-medium text-white hover:bg-gray-800 transition"
+              className="w-full"
+              size="lg"
             >
+              <LogIn className="h-4 w-4 mr-2" />
               Sign in
-            </button>
-          </div>
-        </div>
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* REGISTER */}
-        <div className="p-10 bg-gray-100">
-          <h2 className="text-2xl font-semibold mb-6">Register</h2>
+        <Card className="shadow-xl border-primary/20">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold flex items-center gap-2">
+              <UserPlus className="h-6 w-6" />
+              Register
+            </CardTitle>
+            <CardDescription>
+              Create a new account to get started
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="register-name" className="flex items-center gap-2">
+                <User className="h-4 w-4" />
+                Name
+              </Label>
+              <Input
+                id="register-name"
+                placeholder="John Doe"
+                value={registerForm.name}
+                onChange={(e) =>
+                  setRegisterForm({ ...registerForm, name: e.target.value })
+                }
+              />
+            </div>
 
-          <div className="space-y-4">
-            <input
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Name"
-              value={registerForm.name}
-              onChange={(e) =>
-                setRegisterForm({ ...registerForm, name: e.target.value })
-              }
-            />
+            <div className="space-y-2">
+              <Label htmlFor="register-email" className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                Email
+              </Label>
+              <Input
+                id="register-email"
+                type="email"
+                placeholder="you@example.com"
+                value={registerForm.email}
+                onChange={(e) =>
+                  setRegisterForm({ ...registerForm, email: e.target.value })
+                }
+              />
+            </div>
 
-            <input
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="Email"
-              value={registerForm.email}
-              onChange={(e) =>
-                setRegisterForm({ ...registerForm, email: e.target.value })
-              }
-            />
+            <div className="space-y-2">
+              <Label htmlFor="register-password" className="flex items-center gap-2">
+                <Lock className="h-4 w-4" />
+                Password
+              </Label>
+              <Input
+                id="register-password"
+                type="password"
+                placeholder="••••••••"
+                value={registerForm.password}
+                onChange={(e) =>
+                  setRegisterForm({
+                    ...registerForm,
+                    password: e.target.value,
+                  })
+                }
+              />
+            </div>
 
-            <input
-              className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              type="password"
-              placeholder="Password"
-              value={registerForm.password}
-              onChange={(e) =>
-                setRegisterForm({
-                  ...registerForm,
-                  password: e.target.value,
-                })
-              }
-            />
-
-            <button
+            <Button
               onClick={handleRegister}
-              className="w-full rounded-md border border-black py-2 text-sm font-medium text-black hover:bg-black hover:text-white transition"
+              className="w-full"
+              variant="outline"
+              size="lg"
             >
+              <UserPlus className="h-4 w-4 mr-2" />
               Create account
-            </button>
-          </div>
-        </div>
+            </Button>
+          </CardContent>
+        </Card>
 
       </div>
     </div>
