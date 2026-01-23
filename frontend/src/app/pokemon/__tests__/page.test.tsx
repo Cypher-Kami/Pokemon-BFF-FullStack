@@ -41,7 +41,7 @@ describe('PokemonPage', () => {
 
     render(<PokemonPage />);
 
-    expect(screen.getByText('Loading pokémons...')).toBeInTheDocument();
+    expect(screen.getByText('Loading Pokémon...')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('bulbasaur')).toBeInTheDocument();
@@ -112,8 +112,14 @@ describe('PokemonPage', () => {
       expect(screen.getByText('pikachu')).toBeInTheDocument();
     });
 
-    const starButtons = screen.getAllByText('☆');
-    fireEvent.click(starButtons[1]); // Click on pikachu's star
+    const starButtons = screen.getAllByRole('button');
+    const pikachuStarButton = starButtons.find(btn => 
+      btn.closest('[class*="card"]')?.textContent?.includes('pikachu')
+    );
+    
+    if (pikachuStarButton) {
+      fireEvent.click(pikachuStarButton);
+    }
 
     await waitFor(() => {
       expect(mockedAddFavorite).toHaveBeenCalledWith('pikachu');
