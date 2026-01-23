@@ -3,19 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Pokemon\Services\PokeApiService;
-use App\Domain\Pokemon\DTOs\PokemonDTO;
+use Illuminate\Http\Request;
 
 class PokemonController extends Controller
 {
-    public function index(PokeApiService $service)
+    public function __invoke(Request $request, PokeApiService $pokeApiService)
     {
-        $list = $service->getPokemons();
-
-        $pokemons = collect($list)->map(function ($item) use ($service) {
-            $data = $service->getPokemon($item['name']);
-            return PokemonDTO::fromApi($data);
-        });
-
-        return response()->json($pokemons);
+        $limit = $request->query('limit', 30);
+        $offset = $request->query('offset', 0);
+        
+        $pokemons = $pokeApiService->getPokemons($limit, $offset);
+        $total = $pokeApiService->getTotalCount();
+        
+        return response()->json([
+            'pokemons' => $pokemons,
+            'favorites' => $request->user()
+                ->favorites()
+                ->pluck('pokemon_id')
+                ->toArray(),
+            'total' => $total,
+            'hasMore' => ($offset + $limit) < $total,
+        ]);
     }
 }
