@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Star, Search, Filter, Loader2, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function PokemonPage() {
   const [pokemons, setPokemons] = useState<Pokemon[]>([]);
@@ -84,6 +85,11 @@ export default function PokemonPage() {
 
   // Favoritos con optimistic update
   const toggleFavorite = async (pokemon: Pokemon) => {
+    if (!user) {
+      toast.error("Please login to add favorites");
+      return;
+    }
+
     const isFavorite = favorites.includes(pokemon.id);
 
     setFavorites((prev) =>
@@ -95,15 +101,19 @@ export default function PokemonPage() {
     try {
       if (isFavorite) {
         await removeFavorite(pokemon.id);
+        toast.success(`${pokemon.name} removed from favorites`);
       } else {
         await addFavorite(pokemon.name);
+        toast.success(`${pokemon.name} added to favorites!`);
       }
-    } catch {
+    } catch (error: any) {
       setFavorites((prev) =>
         isFavorite
           ? [...prev, pokemon.id]
           : prev.filter((id) => id !== pokemon.id)
       );
+      const errorMessage = error.response?.data?.message || "Failed to update favorites";
+      toast.error(errorMessage);
     }
   };
 
