@@ -11,28 +11,24 @@ class PokeApiService
 
     public function getPokemons(int $limit = 30, int $offset = 0): array
     {
-        $cacheKey = "pokemons_{$limit}_{$offset}";
-        
-        return cache()->remember($cacheKey, 86400, function () use ($limit, $offset) {
-            $response = Http::timeout(30)->get("{$this->baseUrl}/pokemon", [
-                'limit' => $limit,
-                'offset' => $offset,
-            ]);
+        $response = Http::timeout(30)->get("{$this->baseUrl}/pokemon", [
+            'limit' => $limit,
+            'offset' => $offset,
+        ]);
 
-            $results = $response->json()['results'] ?? [];
-            $pokemons = [];
+        $results = $response->json()['results'] ?? [];
+        $pokemons = [];
 
-            foreach ($results as $pokemon) {
-                try {
-                    $pokemonData = Http::timeout(10)->get($pokemon['url'])->json();
-                    $pokemons[] = PokemonDTO::fromApi($pokemonData);
-                } catch (\Exception $e) {
-                    continue;
-                }
+        foreach ($results as $pokemon) {
+            try {
+                $pokemonData = Http::timeout(10)->get($pokemon['url'])->json();
+                $pokemons[] = PokemonDTO::fromApi($pokemonData);
+            } catch (\Exception $e) {
+                continue;
             }
+        }
 
-            return $pokemons;
-        });
+        return $pokemons;
     }
 
     public function getTotalCount(): int

@@ -17,8 +17,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Star, Search, Filter, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function PokemonPage() {
+  const router = useRouter();
   const [pokemons, setPokemons] = useState<Pokemon[]>([]);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,9 +35,16 @@ export default function PokemonPage() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const { user, loading: authLoading } = useAuth();
 
+  // Redirigir si no hay usuario autenticado
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/");
+    }
+  }, [authLoading, user, router]);
+
   // Fetch inicial
   useEffect(() => {
-    if (didFetch.current) return;
+    if (didFetch.current || authLoading || !user) return;
     didFetch.current = true;
 
     fetchPokemonPage(30, 0)
@@ -45,8 +54,12 @@ export default function PokemonPage() {
         setHasMore(hasMore);
         setOffset(30);
       })
+      .catch((error) => {
+        console.error("Error fetching pokemon:", error);
+        toast.error("Failed to load Pokémon");
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [authLoading, user]);
 
   // Scroll infinito
   useEffect(() => {
